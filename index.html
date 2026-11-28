@@ -2127,6 +2127,7 @@ function specFor(){
   if(t==='live')return {title:m.id?'編輯直播':'新增直播',del:!!m.id,rows:[
     {k:'title',l:'標題',t:'text',max:120,tr:true},
     [{k:'date',l:'日期（選填）',t:'text',ph:'例如 2025-04',max:20},{k:'url',l:'連結（選填）',t:'text',ph:'https://',mode:'url'}],
+    {k:'who',l:'出演形式',t:'select',opts:['','單人','多人']},
     {k:'thumb',l:'縮圖',t:'img',ratio:16/9,wide:true,maxw:1000,hint:'會自動裁切並縮小。'},
     {k:'synopsis',l:'簡介',t:'area',rows:4,tr:true},
     {k:'highlights',l:'佳句（選填，每行一句）',t:'area',rows:5,tr:true},
@@ -2310,7 +2311,7 @@ function openModal(type,id,extra,subId){
     speakers=it&&it.speakers?JSON.parse(JSON.stringify(it.speakers)):[];
   }else if(type==='live'){
     const lv=id?findIn(data.items,id):null;
-    v=lv?{title:lv.title,date:lv.date||'',url:lv.url||'',thumb:lv.thumb||'',synopsis:lv.synopsis||'',highlights:lv.highlights||''}:{title:'',date:'',url:'',thumb:'',synopsis:'',highlights:''};
+    v=lv?{title:lv.title,date:lv.date||'',url:lv.url||'',who:lv.who||'',thumb:lv.thumb||'',synopsis:lv.synopsis||'',highlights:lv.highlights||''}:{title:'',date:'',url:'',who:'',thumb:'',synopsis:'',highlights:''};
     tags=lv?lv.tags.slice():['直播'];tr=clone(lv);
   }else if(type==='song'){
     const sg=id?findIn(data.songs,id):null;
@@ -2397,7 +2398,7 @@ const SAVE={
     if(!title)return '請輸入標題。';
     let url='';if(String(v.url||'').trim()){const r=normUrl(v.url);if(r.err)return r.err;url=r.url;}
     let tags=m.tags.slice();if(!tags.includes('直播'))tags.push('直播');
-    const rec={title,url,cat:'節目',date:String(v.date||'').trim(),who:'',thumb:v.thumb||'',synopsis:String(v.synopsis||'').trim(),highlights:String(v.highlights||'').trim(),tags,tr:cleanTr(m.tr)};
+    const rec={title,url,cat:'節目',date:String(v.date||'').trim(),who:v.who||'',thumb:v.thumb||'',synopsis:String(v.synopsis||'').trim(),highlights:String(v.highlights||'').trim(),tags,tr:cleanTr(m.tr)};
     if(m.id){Object.assign(findIn(data.items,m.id),rec);}else{rec.id=uid();if(!rec.thumb)rec.thumb=ytThumb(rec.url);data.items.unshift(rec);}
   },
   interview(){
