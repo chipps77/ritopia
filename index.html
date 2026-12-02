@@ -1470,7 +1470,7 @@ function campaignCard(c,brandId,subId,isCover){
 function vrowHtml(v,i,w,showWork,n){
   const href=isSafe(v.url)?esc(v.url):'#',title=L(v,'title'),ed=editing();
   const reorder=(ed&&!showWork&&n>1)?`<span class="vmove"><button class="mini" data-act="vidup" data-w="${esc(w.id)}" data-id="${esc(v.id)}" ${i===0?'disabled':''} aria-label="${esc(T('上移'))}">↑</button><button class="mini" data-act="viddown" data-w="${esc(w.id)}" data-id="${esc(v.id)}" ${i===n-1?'disabled':''} aria-label="${esc(T('下移'))}">↓</button></span>`:'';
-  const fallbackImg=v.kind==='正片'?(w.banner||w.poster):'';
+  const fallbackImg=(v.kind==='正片'||/youtube\.com\/hashtag\//i.test(v.url||''))?(w.banner||w.poster):'';
   const vStyle=v.thumb?thumbStyle(v,v.title+v.url):(fallbackImg?`background-image:url(${esc(fallbackImg)});background-size:cover;background-position:center`:thumbStyle(v,v.title+v.url));
   return `<div class="vrow"><span class="vn">${i+1}</span><a class="vth${v.thumb||fallbackImg?' has':''}" href="${href}" target="_blank" rel="noopener noreferrer" style="${vStyle}" tabindex="-1" aria-hidden="true">${PLAY}</a>`+
     `<div class="vt"><a class="ttl" href="${href}" target="_blank" rel="noopener noreferrer">${esc(title)}</a><div class="sub"><span>${esc(hostLabel(hostOf(v.url)))}</span>${showWork?`<span>${esc(T('{kind}，來自《{title}》',{kind:T(v.kind),title:L(w,'title')}))}</span>`:''}</div></div>`+
