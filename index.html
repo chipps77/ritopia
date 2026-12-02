@@ -656,6 +656,7 @@ const I18N={
   '{n} 件商品':p=>p.n+(p.n===1?' product':' products'),
   '{n} 個連結':p=>p.n+(p.n===1?' link':' links'),
   '{n} 個品牌':p=>p.n+(p.n===1?' brand':' brands'),
+  '（{n} 筆資料）':p=>' ('+p.n+(p.n===1?' entry)':' entries)'),
   '站名':'Site name',
   '編輯簡介':'Edit profile','新增影片':'Add video','新增作品':'Add work','新增連結':'Add link','新增商品':'Add product','新增獎項':'Add award','新增地點':'Add location',
   '卡片下方的欄位可以直接輸入標籤，按 Enter 新增。':'Type a tag under a card and press Enter to add it.',
@@ -1117,6 +1118,7 @@ function renderPagehead(){
   else{
     const key={作品:'{n} 部作品',獎項:'{n} 個獎項',拍攝地圖:'{n} 個地點',周邊:'{n} 件商品',廣告代言:'{n} 個品牌'}[ui.cat]||'{n} 個連結';
     h=`<h2>${esc(T(ui.cat))}</h2><span>${esc(T(key,{n:pageCount(ui.cat)}))}</span>`;
+    if(ui.cat==='廣告代言'){const m=data.items.filter(i=>i.cat==='廣告代言').reduce((t,it)=>t+[it].concat(it.subBrands||[]).reduce((u,x)=>u+(x.campaigns||[]).length,0),0);h=h.replace(/<\/span>$/,esc(T('（{n} 筆資料）',{n:m}))+'</span>');}
   }
   $('pagehead').innerHTML=h;
 }
