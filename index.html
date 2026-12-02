@@ -45,6 +45,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ham:hover{background:var(--surface)}
 .brand{margin:0;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #brand{font-family:'Josefin Sans','Noto Sans TC',sans-serif;font-weight:700;letter-spacing:2px}
+.brandlink{display:block;max-width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brandbox{display:flex;flex-direction:column;gap:3px;min-width:0}
 .searchwrap{position:relative;align-self:end;margin-bottom:12px}
 .sicon{position:absolute;left:14px;top:50%;z-index:1;display:flex;transform:translateY(-50%);color:var(--muted);pointer-events:none}
@@ -1053,7 +1054,7 @@ function checkEditEntry(){
 
 /* ---------- skeleton ---------- */
 function build(){
-  $('root').innerHTML='<header class="top"><div class="lead"><button class="ham" id="ham" data-act="nav" aria-expanded="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="brandbox"><h1 class="brand" id="brand"></h1><div class="sitenote" id="sitenote"></div></div></div><div class="searchwrap"><span class="sicon" aria-hidden="true">'+icon('<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/>',18)+'</span><input id="q" type="search" autocomplete="off"></div><div class="acts" id="acts"></div></header>'+
+  $('root').innerHTML='<header class="top"><div class="lead"><button class="ham" id="ham" data-act="nav" aria-expanded="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="brandbox"><h1 class="brand"><button type="button" class="brandlink" id="brand" data-act="cat" data-c="主頁"></button></h1><div class="sitenote" id="sitenote"></div></div></div><div class="searchwrap"><span class="sicon" aria-hidden="true">'+icon('<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/>',18)+'</span><input id="q" type="search" autocomplete="off"></div><div class="acts" id="acts"></div></header>'+
   '<div class="shell" id="shell"><nav class="guide" id="guide"></nav><main class="content"><div class="pagehead" id="pagehead"></div><div class="itop" id="pagenote"></div><div class="chipbar" id="chipbar" role="group"></div><div id="editbar"></div><div id="view"></div><footer class="sitefoot" id="sitefoot"></footer></main></div><div id="modal"></div><div id="lightbox"></div>';
   $('q').value=ui.q;
 }
