@@ -364,6 +364,7 @@ button.ttl{width:100%;padding:0;border:0;background:none;text-align:left;font:in
 .qaitem{display:flex;flex-direction:column;gap:14px;margin:12px 0}
 .qnote p{margin:0;line-height:1.95;white-space:pre-line}
 .qnote.qcap p{color:var(--muted);font-size:13px;line-height:1.7}
+.qimg{margin:6px 0;text-align:center}.qimg img{max-width:min(100%,520px);height:auto;border-radius:8px;display:inline-block}.qimgprev{max-width:160px;border-radius:6px;display:block}
 .qquote{position:relative;margin:2px 0;padding:2px 0 2px 44px;border-left:3px solid var(--line)}
 .qquote .qqm{position:absolute;left:16px;top:0}
 .qquote p{margin:0;line-height:1.95;white-space:pre-line}
@@ -1352,6 +1353,7 @@ function viewInterview(it){
   const tags=it.tags.length?`<div class="tags">${it.tags.map(tg=>`<span class="muted">#${esc(tagLabel(tg))}</span>`).join('')}</div>`:'';
   const hasOrig=it.qa.some(x=>qaOrig(x.q)||qaOrig(x.a)||qaOrig(x.n)||qaOrig(x.t));
   const list=it.qa.map(x=>{
+    if(x.img!==undefined)return (isSafe(x.img)||/^img\/[\w.-]+$/.test(x.img))?`<figure class="qimg"><img src="${esc(x.img)}" alt="${esc(title)}" loading="lazy"></figure>`:'';
     if(x.s!==undefined){
       const sp=(it.speakers||[]).find(z=>z.id===x.s)||{n:{}},t=qaPick(x.t),o=qaOrig(x.t);
       const orig=ui.orig&&o&&o!==t?`<p class="qorig">${esc(o)}</p>`:'';
@@ -2184,6 +2186,7 @@ function qaHtml(){
   const spOpt=sp=>(sp.mark?sp.mark+' ':'')+((sp.n||{}).zh||(sp.n||{}).o||(sp.n||{}).en||'');
   let qn=0;
   const block=x=>{
+    if(x.img!==undefined)return `<div class="qab">${head(x,T('圖片'))}${(isSafe(x.img)||/^img\/[\w.-]+$/.test(x.img))?`<img class="qimgprev" src="${esc(x.img)}" alt="">`:''}</div>`;
     if(x.s!==undefined)return `<div class="qab turn">${head(x,T('對話'))}<label>${esc(T('說話的人'))}<select data-qa="${esc(x.id)}" data-qs>${m.speakers.map(sp=>`<option value="${esc(sp.id)}"${sp.id===x.s?' selected':''}>${esc(spOpt(sp))}</option>`).join('')}</select></label>${area(x,'t',T('對話'),4)}</div>`;
     if(x.n!==undefined)return `<div class="qab note">${head(x,T('旁白／說明'))}${area(x,'n',T('旁白／說明'),3)}<label class="chk"><input type="checkbox" data-qa="${esc(x.id)}" data-qcap${x.cap?' checked':''}>${esc(T('說明文字（較小、灰色）'))}</label></div>`;
     qn++;
@@ -2407,7 +2410,7 @@ const SAVE={
     let url='';
     if(String(v.url||'').trim()){const r=normUrl(v.url);if(r.err)return r.err;url=r.url;}
     const clean=(src)=>{const r={};Object.keys(src||{}).forEach(l=>{const t=String(src[l]||'').trim();if(t)r[l]=t;});return r;};
-    const qa=m.qa.map(x=>x.s!==undefined?{id:x.id,s:x.s,t:clean(x.t)}:(x.n!==undefined?{id:x.id,n:clean(x.n),cap:!!x.cap}:{id:x.id,q:clean(x.q),a:clean(x.a)})).filter(x=>x.s!==undefined?Object.keys(x.t).length:(x.n!==undefined?Object.keys(x.n).length:(Object.keys(x.q).length||Object.keys(x.a).length)));
+    const qa=m.qa.map(x=>x.img!==undefined?{id:x.id,img:x.img}:x.s!==undefined?{id:x.id,s:x.s,t:clean(x.t)}:(x.n!==undefined?{id:x.id,n:clean(x.n),cap:!!x.cap}:{id:x.id,q:clean(x.q),a:clean(x.a)})).filter(x=>x.img!==undefined?!!x.img:x.s!==undefined?Object.keys(x.t).length:(x.n!==undefined?Object.keys(x.n).length:(Object.keys(x.q).length||Object.keys(x.a).length)));
     const speakers=m.speakers.map(sp=>({id:sp.id,mark:String(sp.mark||'').trim(),n:clean(sp.n)})).filter(sp=>sp.mark||Object.keys(sp.n).length);
     const rec={title,url,cat:'訪談',date:String(v.date||'').trim(),thumb:v.thumb||'',tags:m.tags.slice(),tr:cleanTr(m.tr),qa,speakers};
     if(m.id){Object.assign(findIn(data.items,m.id),rec);}else{rec.id=uid();if(!rec.thumb)rec.thumb=ytThumb(rec.url);rec.who='';data.items.unshift(rec);}
