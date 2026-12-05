@@ -75,12 +75,15 @@
     '.xx-prog.line .xx-pn{display:none}' +
     '.xx-prog.line .xx-pt{height:2px;border-radius:0;background:transparent}' +
     '.xx-prog.line .xx-pf{border-radius:0}' +
+    '.xx-skip{position:fixed;z-index:31;display:none;height:28px;padding:0 12px;border:0;border-radius:14px;background:var(--surface-2,#e5e5e5);color:var(--ink,#0f0f0f);font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}' +
+    '.xx-skip:hover{background:var(--surface,#f2f2f2)}' +
+    '.xx-skip.on{display:block}' +
     '.xx-heart{position:fixed;z-index:36;pointer-events:none;color:#ff4d6d;line-height:1;transform:translate(-50%,0);animation:xx-heart 1.4s ease-out forwards}' +
     '@keyframes xx-heart{0%{transform:translate(-50%,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx,0px)),-70px) scale(1.25) rotate(var(--rt,10deg));opacity:0}}' +
     '@media (prefers-reduced-motion:reduce){.xx-pet.breath .xx-br{animation:none}}';
 
   /* ---------- elements ---------- */
-  var pet, rot, br, spr, peek, head, spot, prog;
+  var pet, rot, br, spr, peek, head, spot, prog, skipBtn;
   function makeEls() {
     var st = document.createElement('style'); st.id = 'xiaoxi-style'; st.textContent = css;
     document.head.appendChild(st);
@@ -97,6 +100,10 @@
     spot.title = '叫小希回家'; spot.setAttribute('aria-label', '叫小希回家');
     prog = document.createElement('div'); prog.className = 'xx-prog'; prog.setAttribute('aria-hidden', 'true');
     prog.innerHTML = '<span class="xx-pn"></span><span class="xx-pt"><span class="xx-pf"></span></span>';
+    skipBtn = document.createElement('button'); skipBtn.type = 'button'; skipBtn.className = 'xx-skip';
+    skipBtn.textContent = '跳過 424 秒';
+    skipBtn.addEventListener('click', function () { window.Xiaoxi.unlockNow(); });
+    document.body.appendChild(skipBtn);
     document.body.appendChild(spot); document.body.appendChild(pet); document.body.appendChild(peek); document.body.appendChild(prog);
 
     spr.addEventListener('pointerdown', onDown);
@@ -328,6 +335,7 @@
   }
 
   /* ---------- timer: 424 秒 ---------- */
+  setInterval(function () { if (!unlocked) placeSkip(); }, 400);
   setInterval(function () {
     if (unlocked) return;
     if (document.visibilityState && document.visibilityState !== 'visible') return;
@@ -338,7 +346,30 @@
   }, 1000);
 
   /* ---------- 側欄進度條 0 / 424 ---------- */
+  /* 編輯模式（網站右上角按了「編輯」）才出現「跳過 424 秒」 */
+  function placeSkip() {
+    if (!skipBtn) return;
+    var editing = !!document.querySelector('[data-act="toggleEdit"][aria-pressed="true"]');
+    var g = guide();
+    if (unlocked || !editing || !g) { skipBtn.classList.remove('on'); return; }
+    skipBtn.classList.add('on');
+    var r = g.getBoundingClientRect();
+    if (isDesk()) {
+      var bottom = Math.min(innerHeight, r.bottom);
+      skipBtn.style.top = ''; skipBtn.style.right = '';
+      skipBtn.style.left = (r.left + (isMini() ? 4 : 24)) + 'px';
+      skipBtn.style.bottom = (innerHeight - bottom + (isMini() ? 20 : 56)) + 'px';
+      skipBtn.style.maxWidth = (r.width - (isMini() ? 8 : 48)) + 'px';
+      skipBtn.style.padding = isMini() ? '0 6px' : '';
+      skipBtn.textContent = isMini() ? '跳過' : '跳過 424 秒';
+    } else {
+      skipBtn.style.left = ''; skipBtn.style.right = '12px'; skipBtn.style.maxWidth = '';
+      skipBtn.style.bottom = (innerHeight - r.top + 10) + 'px'; skipBtn.style.padding = '';
+      skipBtn.textContent = '跳過 424 秒';
+    }
+  }
   function placeProg() {
+    placeSkip();
     if (!prog) return;
     var g = guide();
     if (unlocked || !g) { prog.classList.remove('on'); return; }
