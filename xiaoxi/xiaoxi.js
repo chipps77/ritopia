@@ -724,8 +724,9 @@
   /* ---------- behaviour when standing ---------- */
   function decide() {
     var r = Math.random();
+    var yuHere = in2521 && yu.state !== 'off';   /* 有高宥琳的時候不看漫畫（分開也一樣） */
     if (r < 0.3) once('check', 1);
-    else if (r < 0.5) once('comic', 1);
+    else if (r < 0.5 && !yuHere) once('comic', 1);
     else toIdle();
   }
 
@@ -1031,6 +1032,8 @@
     var want = is2521();
     if (want && !in2521 && unlocked && loaded && ready()) enter2521();
     else if (!want && in2521) leave2521();
+    /* 宥琳在場時正在看漫畫就收起來 */
+    if (in2521 && yu.state !== 'off' && (mode === 'read' || mode === 'goread' || (mode === 'once' && anim === 'comic'))) toIdle();
     var gy = groundY();
 
     /* 右邊探頭 */
