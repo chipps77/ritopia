@@ -75,6 +75,10 @@
     '.xx-prog.line .xx-pn{display:none}' +
     '.xx-prog.line .xx-pt{height:2px;border-radius:0;background:transparent}' +
     '.xx-prog.line .xx-pf{border-radius:0}' +
+    '.xx-mprog{display:block;margin:4px 0 18px}' +
+    '.xx-mprog .xx-pn{display:block;margin:0 0 6px;color:var(--muted,#888);font-size:12px;line-height:1;font-variant-numeric:tabular-nums;text-align:right}' +
+    '.xx-mprog .xx-pt{display:block;height:4px;border-radius:2px;background:var(--surface-2,#e5e5e5);overflow:hidden}' +
+    '.xx-mprog .xx-pf{display:block;height:100%;width:0;border-radius:2px;background:var(--ink,#0f0f0f);transition:width .6s linear}' +
     '.xx-skip{position:fixed;z-index:31;display:none;height:28px;padding:0 12px;border:0;border-radius:14px;background:var(--surface-2,#e5e5e5);color:var(--ink,#0f0f0f);font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}' +
     '.xx-skip:hover{background:var(--surface,#f2f2f2)}' +
     '.xx-skip.on{display:block}' +
@@ -335,7 +339,7 @@
   }
 
   /* ---------- timer: 424 秒 ---------- */
-  setInterval(function () { if (!unlocked) placeSkip(); }, 400);
+  setInterval(function () { placeSkip(); placeMobileProg(); }, 400);
   setInterval(function () {
     if (unlocked) return;
     if (document.visibilityState && document.visibilityState !== 'visible') return;
@@ -368,8 +372,23 @@
       skipBtn.textContent = '跳過 424 秒';
     }
   }
+  /* 手機：進度條放在主頁「歡迎」那段文字和金泰梨照片中間 */
+  var mprog = null;
+  function placeMobileProg() {
+    var about = document.querySelector('#view > section.about');
+    var profile = document.querySelector('#view > section.profile');
+    if (unlocked || isDesk() || !about || !profile) { if (mprog && mprog.parentNode) mprog.parentNode.removeChild(mprog); return; }
+    if (!mprog) {
+      mprog = document.createElement('div'); mprog.className = 'xx-mprog'; mprog.setAttribute('aria-hidden', 'true');
+      mprog.innerHTML = '<span class="xx-pn"></span><span class="xx-pt"><span class="xx-pf"></span></span>';
+    }
+    if (about.nextSibling !== mprog) about.parentNode.insertBefore(mprog, about.nextSibling);
+    mprog.firstChild.textContent = seconds + ' / ' + UNLOCK_SEC;
+    mprog.querySelector('.xx-pf').style.width = Math.min(100, seconds / UNLOCK_SEC * 100) + '%';
+  }
   function placeProg() {
     placeSkip();
+    placeMobileProg();
     if (!prog) return;
     var g = guide();
     if (unlocked || !g) { prog.classList.remove('on'); return; }
@@ -377,7 +396,7 @@
     var bottom = Math.min(innerHeight, r.bottom);
     if (desk && bottom - r.top < 480) { prog.classList.remove('on'); return; }
     var mini = desk && isMini();
-    if (mini) { prog.classList.remove('on'); return; }   /* 側欄縮起時不顯示 */
+    if (mini || !desk) { prog.classList.remove('on'); return; }   /* 側欄縮起時、手機都不顯示（手機在主頁內文裡） */
     prog.className = 'xx-prog on' + (desk ? (mini ? ' xx-mini' : '') : ' line');
     if (desk) {
       var pad = mini ? 12 : 24;
