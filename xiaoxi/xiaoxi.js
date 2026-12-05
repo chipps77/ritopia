@@ -106,7 +106,7 @@
     prog.innerHTML = '<span class="xx-pn"></span><span class="xx-pt"><span class="xx-pf"></span></span>';
     skipBtn = document.createElement('button'); skipBtn.type = 'button'; skipBtn.className = 'xx-skip';
     skipBtn.textContent = '跳過 424 秒';
-    skipBtn.addEventListener('click', function () { window.Xiaoxi.unlockNow(); });
+    skipBtn.addEventListener('click', function () { if (unlocked) window.Xiaoxi.reset(); else window.Xiaoxi.unlockNow(); });
     document.body.appendChild(skipBtn);
     document.body.appendChild(spot); document.body.appendChild(pet); document.body.appendChild(peek); document.body.appendChild(prog);
 
@@ -355,8 +355,10 @@
     if (!skipBtn) return;
     var editing = !!document.querySelector('[data-act="toggleEdit"][aria-pressed="true"]');
     var g = guide();
-    if (unlocked || !editing || !g) { skipBtn.classList.remove('on'); return; }
+    if (!editing || !g) { skipBtn.classList.remove('on'); return; }
     skipBtn.classList.add('on');
+    /* 已經解鎖的話，按鈕變成「重置」，方便自己重新測試 */
+    var label = unlocked ? '重置 424 秒' : '跳過 424 秒', shortLabel = unlocked ? '重置' : '跳過';
     var r = g.getBoundingClientRect();
     if (isDesk()) {
       var bottom = Math.min(innerHeight, r.bottom);
@@ -365,11 +367,11 @@
       skipBtn.style.bottom = (innerHeight - bottom + (isMini() ? 20 : 56)) + 'px';
       skipBtn.style.maxWidth = (r.width - (isMini() ? 8 : 48)) + 'px';
       skipBtn.style.padding = isMini() ? '0 6px' : '';
-      skipBtn.textContent = isMini() ? '跳過' : '跳過 424 秒';
+      skipBtn.textContent = isMini() ? shortLabel : label;
     } else {
       skipBtn.style.left = ''; skipBtn.style.right = '12px'; skipBtn.style.maxWidth = '';
       skipBtn.style.bottom = (innerHeight - r.top + 10) + 'px'; skipBtn.style.padding = '';
-      skipBtn.textContent = '跳過 424 秒';
+      skipBtn.textContent = label;
     }
   }
   /* 手機：進度條放在主頁「歡迎」那段文字和金泰梨照片中間 */
