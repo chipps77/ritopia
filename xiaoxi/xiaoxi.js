@@ -79,6 +79,15 @@
     '.xx-mprog .xx-pn{display:block;margin:0 0 6px;color:var(--muted,#888);font-size:12px;line-height:1;font-variant-numeric:tabular-nums;text-align:right}' +
     '.xx-mprog .xx-pt{display:block;height:4px;border-radius:2px;background:var(--surface-2,#e5e5e5);overflow:hidden}' +
     '.xx-mprog .xx-pf{display:block;height:100%;width:0;border-radius:2px;background:var(--ink,#0f0f0f);transition:width .6s linear}' +
+    '.xx-opt{display:none;align-items:center;gap:8px;font:inherit;font-size:13px;color:var(--ink,#0f0f0f);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}' +
+    '.xx-opt.on{display:flex}' +
+    '.xx-opt.fx{position:fixed;z-index:31}' +
+    '.xx-opt.flow{margin:4px 0 18px}' +
+    '.xx-opt input{-webkit-appearance:none;appearance:none;flex:none;width:16px;height:16px;margin:0;border:1.5px solid var(--muted,#888);border-radius:4px;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}' +
+    '.xx-opt input::after{content:"";width:4px;height:8px;margin-top:-2px;border:solid var(--bg,#fff);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .15s}' +
+    '.xx-opt input:checked{background:var(--ink,#0f0f0f);border-color:var(--ink,#0f0f0f)}' +
+    '.xx-opt input:checked::after{transform:rotate(45deg) scale(1)}' +
+    '.xx-opt input:focus-visible{outline:2px solid var(--ink,#0f0f0f);outline-offset:2px}' +
     '.xx-skip{position:fixed;z-index:31;display:none;height:28px;padding:0 12px;border:0;border-radius:14px;background:var(--surface-2,#e5e5e5);color:var(--ink,#0f0f0f);font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}' +
     '.xx-skip:hover{background:var(--surface,#f2f2f2)}' +
     '.xx-skip.on{display:block}' +
@@ -88,6 +97,8 @@
 
   /* ---------- elements ---------- */
   var pet, rot, br, spr, peek, head, spot, prog, skipBtn;
+  var K_OFF = 'ritopia-xiaoxi-off', petOff = lsGet(K_OFF) === '1';   /* 訪客可以取消顯示寵物 */
+  var optFx, optFlow;
   function makeEls() {
     var st = document.createElement('style'); st.id = 'xiaoxi-style'; st.textContent = css;
     document.head.appendChild(st);
@@ -108,6 +119,8 @@
     skipBtn.textContent = '跳過 424 秒';
     skipBtn.addEventListener('click', function () { if (unlocked) window.Xiaoxi.reset(); else window.Xiaoxi.unlockNow(); });
     document.body.appendChild(skipBtn);
+    optFx = makeOpt('xx-opt fx'); document.body.appendChild(optFx);
+    optFlow = makeOpt('xx-opt flow');
     document.body.appendChild(spot); document.body.appendChild(pet); document.body.appendChild(peek); document.body.appendChild(prog);
 
     spr.addEventListener('pointerdown', onDown);
@@ -153,7 +166,7 @@
   function closeSidebar() { if (!isMini()) { var h = document.getElementById('ham'); if (h) h.click(); } }
   function homePos() {
     var g = guide(), r = g ? g.getBoundingClientRect() : { left: 0, width: 220, bottom: innerHeight };
-    return { x: r.left + r.width / 2, y: Math.min(innerHeight, r.bottom) - 22 };
+    return { x: r.left + r.width / 2, y: Math.min(innerHeight, r.bottom) - 50 };   /* 底下留給「顯示小希」勾選框 */
   }
   function sideRight() { var g = guide(); return g ? g.getBoundingClientRect().right : 220; }
   function homeFits() { var g = guide(); var h = g ? Math.min(innerHeight, g.getBoundingClientRect().bottom) : innerHeight; return h >= 560; }
@@ -233,8 +246,9 @@
   }
 
   function refresh() {
-    var ok = unlocked && ready() && loaded;
+    var ok = unlocked && ready() && loaded && !petOff;
     var desk = isDesk();
+    placeOpt();
     if (unlocked && ready() && !loaded) loadSprites();
     var wantPet = ok && (where === 'free' || homeVisible());
     var wantPeek = ok && ((where === 'home' && (desk ? isMini() : true)) || (where === 'hidden' && now() >= hiddenUntil));
@@ -339,7 +353,7 @@
   }
 
   /* ---------- timer: 424 秒 ---------- */
-  setInterval(function () { placeSkip(); placeMobileProg(); }, 400);
+  setInterval(function () { placeSkip(); placeMobileProg(); placeOpt(); }, 400);
   setInterval(function () {
     if (unlocked) return;
     if (document.visibilityState && document.visibilityState !== 'visible') return;
@@ -350,6 +364,39 @@
   }, 1000);
 
   /* ---------- 側欄進度條 0 / 424 ---------- */
+  /* 「顯示小希」勾選框：電腦在側欄底部，手機在主頁歡迎文字和照片中間；解鎖後才出現 */
+  function makeOpt(cls) {
+    var l = document.createElement('label'); l.className = cls;
+    l.innerHTML = '<input type="checkbox"><span></span>';
+    var cb = l.firstChild;
+    cb.addEventListener('change', function () {
+      petOff = !cb.checked;
+      if (petOff) lsSet(K_OFF, '1'); else lsDel(K_OFF);
+      if (petOff && down) down = null;
+      placeOpt(); refresh();
+    });
+    return l;
+  }
+  function optLabel() { return lsGet('actor-hub-lang') === 'en' ? 'Show pet' : '顯示小希'; }
+  function optShownDesk() { return unlocked && isDesk() && !isMini() && homeFits(); }
+  function placeOpt() {
+    if (!optFx) return;
+    [optFx, optFlow].forEach(function (o) { o.firstChild.checked = !petOff; o.lastChild.textContent = optLabel(); });
+    var g = guide();
+    if (optShownDesk() && g) {
+      var r = g.getBoundingClientRect();
+      optFx.classList.add('on');
+      optFx.style.left = (r.left + 24) + 'px';
+      optFx.style.bottom = (innerHeight - Math.min(innerHeight, r.bottom) + 16) + 'px';
+    } else optFx.classList.remove('on');
+    var about = document.querySelector('#view > section.about');
+    var profile = document.querySelector('#view > section.profile');
+    if (unlocked && !isDesk() && about && profile) {
+      optFlow.classList.add('on');
+      if (about.nextSibling !== optFlow) about.parentNode.insertBefore(optFlow, about.nextSibling);
+    } else if (optFlow.parentNode) optFlow.parentNode.removeChild(optFlow);
+  }
+
   /* 編輯模式（網站右上角按了「編輯」）才出現「跳過 424 秒」 */
   function placeSkip() {
     if (!skipBtn) return;
@@ -368,6 +415,12 @@
       skipBtn.style.maxWidth = (r.width - (isMini() ? 8 : 48)) + 'px';
       skipBtn.style.padding = isMini() ? '0 6px' : '';
       skipBtn.textContent = isMini() ? shortLabel : label;
+      if (unlocked && !isMini()) {
+        /* 解鎖後側欄底部有小希和勾選框：「重置」放在勾選框那一行的右邊 */
+        skipBtn.textContent = shortLabel; skipBtn.style.padding = '0 10px';
+        skipBtn.style.left = (r.right - 24 - skipBtn.offsetWidth) + 'px';
+        skipBtn.style.bottom = (innerHeight - bottom + 10) + 'px';
+      }
     } else {
       skipBtn.style.left = ''; skipBtn.style.right = '12px'; skipBtn.style.maxWidth = '';
       skipBtn.style.bottom = (innerHeight - r.top + 10) + 'px'; skipBtn.style.padding = '';
@@ -1029,6 +1082,7 @@
 
   /* --- 每一格 --- */
   function yuStep(t, dt) {
+    if (petOff) { yuRender(false); yPeekEl.style.display = 'none'; return; }
     var want = is2521();
     if (want && !in2521 && unlocked && loaded && ready()) enter2521();
     else if (!want && in2521) leave2521();
