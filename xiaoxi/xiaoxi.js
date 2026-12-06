@@ -367,7 +367,7 @@
   /* 「顯示小希」勾選框：電腦在側欄底部，手機在主頁歡迎文字和照片中間；解鎖後才出現 */
   function makeOpt(cls) {
     var l = document.createElement('label'); l.className = cls;
-    l.innerHTML = '<input type="checkbox"><span></span>';
+    l.innerHTML = '<input type="checkbox">';   /* 只有框，不顯示文字 */
     var cb = l.firstChild;
     cb.addEventListener('change', function () {
       petOff = !cb.checked;
@@ -381,7 +381,7 @@
   function optShownDesk() { return unlocked && isDesk() && !isMini() && homeFits(); }
   function placeOpt() {
     if (!optFx) return;
-    [optFx, optFlow].forEach(function (o) { o.firstChild.checked = !petOff; o.lastChild.textContent = optLabel(); });
+    [optFx, optFlow].forEach(function (o) { o.firstChild.checked = !petOff; o.title = optLabel(); o.firstChild.setAttribute('aria-label', optLabel()); });
     var g = guide();
     if (optShownDesk() && g) {
       var r = g.getBoundingClientRect();
