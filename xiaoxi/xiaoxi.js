@@ -377,7 +377,7 @@
     });
     return l;
   }
-  function optLabel() { return lsGet('actor-hub-lang') === 'en' ? 'Show pet' : '顯示小希'; }
+  function optLabel() { return lsGet('actor-hub-lang') === 'en' ? 'Show pet' : '顯示寵物'; }
   function optShownDesk() { return unlocked && isDesk() && !isMini() && homeFits(); }
   function placeOpt() {
     if (!optFx) return;
